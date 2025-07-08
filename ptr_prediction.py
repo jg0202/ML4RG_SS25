@@ -24,6 +24,10 @@ def data_prep_melt(feature_path, ptr_path):
     
     ptr = ptr[ptr['EnsemblGeneID'].isin(features['EnsemblGeneID'])]
     print(ptr.shape)
+
+    if args.test:
+        features = features.iloc[:100]
+        ptr     = ptr.iloc[:100]
     
     id_vars = ptr.columns[:4]
     value_vars = ptr.columns[4:]
@@ -98,10 +102,15 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Run mixed model analysis")
     parser.add_argument("feature_path", type=str, help="Path to the feature file")
     parser.add_argument("ptr_path", type=str, help="Path to the PTR file")
+    parser.add_argument('--test', action='store_true')
     args = parser.parse_args()
 
     feature_filename = os.path.basename(args.feature_path).split(".")[0]
     ptr_filename = os.path.basename(args.ptr_path).split(".")[0]
+
+    if args.test:
+        test_suffix = "_test"
+    test_suffix = ""
 
     # Prepare data
     features, ptr_long = data_prep_melt(args.feature_path, args.ptr_path)
@@ -110,5 +119,5 @@ if __name__ == "__main__":
     coefs_list, ptr_pred = mixed_model(features, ptr_long)
 
     # Save outputs with descriptive filenames
-    np.save(f"/s/project/ml4rg_students/2025/project01/group04/data/coefs_{feature_filename}.npy", coefs_list)
-    ptr_pred.to_csv(f"/s/project/ml4rg_students/2025/project01/group04/data/ptr_pred_{feature_filename}.tsv", sep="\t", index=False)
+    np.save(f"../data/coefs_{feature_filename}{test_suffix}.npy", coefs_list)
+    ptr_pred.to_csv(f"../data/ptr_pred_{feature_filename}{test_suffix}.tsv", sep="\t", index=False)
