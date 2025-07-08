@@ -1,13 +1,9 @@
 import os
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression
 from sklearn.model_selection import KFold
 import matplotlib.pyplot as plt
 from scipy.stats import spearmanr
-from matplotlib.colors import LinearSegmentedColormap
-import seaborn as sns
-from matplotlib.colors import LogNorm, Normalize
 from sklearn.metrics import r2_score
 import statsmodels.formula.api as smf
 from tqdm import tqdm
