@@ -7,9 +7,8 @@
 #SBATCH --output=/dev/null     # Disable SLURM default output file
 #SBATCH --error=/dev/null      # Disable SLURM default error file
 
-EMBED_FILE="../data/rinalmo/rinalmo_embeddings_r5-225_r3-225.tsv"
-#EMBED_FILE="../data/esm2/esm2_t33_650M_UR50D_embeddings_450.tsv"
-TABLE_FILE="../data/paper/Table_EV3.tsv"
+EMBED_FILE="/s/project/ml4rg_students/2025/project01/group04/data/rinalmo/rinalmo_embeddings_r5-225_r3-225.tsv"
+TABLE_FILE="/s/project/ml4rg_students/2025/project01/group04/data/paper/Table_EV3.tsv"
 
 EMBED_BASENAME=$(basename "$EMBED_FILE" .tsv)
 TABLE_BASENAME=$(basename "$TABLE_FILE" .tsv)
@@ -22,4 +21,4 @@ LOG_FILE="${LOG_DIR}/PTR_${EMBED_BASENAME}__${TABLE_BASENAME}_${SLURM_JOB_ID}.lo
 # Redirect both stdout and stderr to the same log file
 exec > "$LOG_FILE" 2>&1
 
-python ptr_prediction.py "$EMBED_FILE" "$TABLE_FILE" 
+python ptr_prediction.py "$EMBED_FILE" "$TABLE_FILE"
