@@ -34,9 +34,9 @@ model.eval()
 def embed_seq(seq: str) -> np.ndarray:
     # tokenize, move inputs to device
     # 0.005 sequences got cut using the max length of 10000
-    # take the 500 bases next to the CDS
+    # take the 100/500/1024 bases next to the CDS
     inputs = tokenizer(
-        seq, return_tensors="pt", padding=True, truncation=True, max_length=1024
+        seq, return_tensors="pt", padding=True, truncation=True, max_length=100
     ).to(device)
     with torch.no_grad():
         out = model(**inputs).last_hidden_state  # [1, L, D]
@@ -52,7 +52,7 @@ def embed_seq(seq: str) -> np.ndarray:
 
 # 5) Open TSV for streaming
 hidden_dim = model.config.hidden_size
-out_path = "/s/project/ml4rg_students/2025/project01/group04/data/rinalmo/rinalmo_embeddings_500bases.tsv"
+out_path = "/s/project/ml4rg_students/2025/project01/group04/data/rinalmo/rinalmo_embeddings_100bases.tsv"
 with open(out_path, "w", newline="") as fout:
     writer = csv.writer(fout, delimiter="\t")
     writer.writerow(
@@ -65,9 +65,9 @@ with open(out_path, "w", newline="") as fout:
     for idx, row in df.iterrows():
         full5 = row["UTR5_Sequence"].strip()
         full3 = row["UTR3_Sequence"].strip()
-        # take 500 nt nearest the CDS:
-        seq5 = full5[-500:] if len(full5) > 500 else full5
-        seq3 = full3[:500]  if len(full3) > 500 else full3
+        # take 100/500/1024 nt nearest the CDS:
+        seq5 = full5[-100:] if len(full5) > 100 else full5
+        seq3 = full3[:100]  if len(full3) > 100 else full3
 
         print(
             f"\n→ Row {idx+1}/{total}: length5={len(seq5)}, length3={len(seq3)}",
