@@ -34,8 +34,9 @@ model.eval()
 def embed_seq(seq: str) -> np.ndarray:
     # tokenize, move inputs to device
     # 0.005 sequences got cut using the max length of 10000
+    # take the 500 bases next to the CDS
     inputs = tokenizer(
-        seq, return_tensors="pt", padding=True, truncation=True, max_length=10000
+        seq, return_tensors="pt", padding=True, truncation=True, max_length=1024
     ).to(device)
     with torch.no_grad():
         out = model(**inputs).last_hidden_state  # [1, L, D]
@@ -62,8 +63,12 @@ with open(out_path, "w", newline="") as fout:
 
     # 6) Main loop: one transcript at a time
     for idx, row in df.iterrows():
-        seq5 = row["UTR5_Sequence"]
-        seq3 = row["UTR3_Sequence"]
+        full5 = row["UTR5_Sequence"].strip()
+        full3 = row["UTR3_Sequence"].strip()
+        # take 500 nt nearest the CDS:
+        seq5 = full5[-500:] if len(full5) > 500 else full5
+        seq3 = full3[:500]  if len(full3) > 500 else full3
+
         print(
             f"\n→ Row {idx+1}/{total}: length5={len(seq5)}, length3={len(seq3)}",
             end="\n",
