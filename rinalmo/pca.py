@@ -17,8 +17,8 @@ scaler3 = StandardScaler()
 r3_scaled = scaler3.fit_transform(df[r3_cols])
 
 # 4. Fit PCA
-n_components_5 = 256    # <-- choose how many dims you want for 5' UTR
-n_components_3 = 256     # <-- choose how many dims you want for 3' UTR
+n_components_5 = 230    # <-- choose how many dims you want for 5' UTR
+n_components_3 = 230     # <-- choose how many dims you want for 3' UTR
 
 pca5 = PCA(n_components=n_components_5)
 r5_pcs = pca5.fit_transform(r5_scaled)
