@@ -52,7 +52,7 @@ def embed_seq(seq: str) -> np.ndarray:
 
 # 5) Open TSV for streaming
 hidden_dim = model.config.hidden_size
-out_path = "rinalmo_embeddings_2560.tsv"
+out_path = "/s/project/ml4rg_students/2025/project01/group04/data/rinalmo/rinalmo_embeddings_500bases.tsv"
 with open(out_path, "w", newline="") as fout:
     writer = csv.writer(fout, delimiter="\t")
     writer.writerow(
