@@ -13,6 +13,7 @@ import argparse
 def data_prep_melt(feature_path, ptr_path):
 
     features = pd.read_csv(feature_path, sep="\t")
+    features = features.drop_duplicates(subset=['EnsemblGeneID'])
     print(features.shape)
     if feature_path == "../data/paper/Table_EV6.tsv":
         features = features.iloc[:, 0:208]
