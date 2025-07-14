@@ -28,7 +28,7 @@ def run_esm2(input, model, device, batch_size, seqs):
 
     out_list = torch.cat(out_list, dim=0)
     out_df = pd.DataFrame(out_list)
-    out_df = out_df.add_prefix("logit_")
+    out_df = out_df.add_prefix("emb_")
     out_df['EnsemblGeneID'] = seqs['EnsemblGeneID']
     return out_df
 

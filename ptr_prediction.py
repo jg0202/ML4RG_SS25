@@ -14,7 +14,7 @@ def data_prep_melt(feature_path, ptr_path):
 
     features = pd.read_csv(feature_path, sep="\t")
     print(features.shape)
-    if feature_path == "data/Table_EV6.tsv":
+    if feature_path == "../data/paper/Table_EV6.tsv":
         features = features.iloc[:, 0:208]
 
     ptr = pd.read_csv(ptr_path, sep="\t")
