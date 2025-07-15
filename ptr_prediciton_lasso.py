@@ -71,36 +71,53 @@ def lasso_model(features, ptr_long):
     print(f"Dropping features with all zero values: {list(zero_cols)}")
     features = features.drop(columns=zero_cols)
 
-    # Separate ID for merging later
-    ids = merged["EnsemblGeneID"].values
+    # Store predictions
+    predicted_ptr = np.zeros(len(merged))
+    coefs_list = []
 
-    # Drop non-feature columns
-    X = merged.drop(columns=["PTR", "EnsemblGeneID", "GeneName"], errors="ignore")
+    # Prepare feature matrix and target
+    merged_columns = merged.columns.str.replace(".", "_", regex=False)
+    merged.columns = merged_columns
 
-    # One-hot encode 'tissue'
-    if "tissue" in X.columns:
-        X = pd.get_dummies(X, columns=["tissue"], drop_first=True)
+    if "GeneName" in merged.columns:
+        merged = merged.drop(columns=["GeneName"])
+        
+    # Cross-validation
+    kf = KFold(n_splits=10, shuffle=True, random_state=42)
 
-    y = merged["PTR"].values
+    for train_idx, test_idx in tqdm(kf.split(merged), total=10, desc="Cross-validation folds"):
+        train = merged.iloc[train_idx]
+        test = merged.iloc[test_idx]
 
-    # Initialize LassoCV
-    lasso = LassoCV(cv=10, random_state=42, max_iter=10000)
+        X_train = train.drop(columns=["PTR", "EnsemblGeneID"], errors="ignore")
+        X_test = test.drop(columns=["PTR", "EnsemblGeneID"], errors="ignore")
 
-    # Fit model
-    lasso.fit(X, y)
+        # One-hot encode tissue if present
+        if "tissue" in X_train.columns:
+            X_train = pd.get_dummies(X_train, columns=["tissue"], drop_first=True)
+            X_test = pd.get_dummies(X_test, columns=["tissue"], drop_first=True)
 
-    # Predictions
-    y_pred = lasso.predict(X)
+            # Align test to train columns
+            X_test = X_test.reindex(columns=X_train.columns, fill_value=0)
+
+        y_train = train["PTR"].values
+        y_test = test["PTR"].values
+
+        # Fit LassoCV on training fold
+        lasso = LassoCV(cv=5, random_state=42, max_iter=10000)
+        lasso.fit(X_train, y_train)
+
+        # Predict on test fold
+        predicted_ptr[test_idx] = lasso.predict(X_test)
+
+        # Save coefficients
+        coefs = pd.Series(lasso.coef_, index=X_train.columns)
+        coefs_list.append(coefs)
 
     # Save predictions
-    ptr_long["predicted_PTR"] = y_pred
+    ptr_long["predicted_PTR"] = predicted_ptr
 
-    # Coefficients
-    coefs = pd.Series(lasso.coef_, index=X.columns)
-
-    print("Lasso selected", (coefs != 0).sum(), "features.")
-
-    return coefs, ptr_long
+    return coefs_list, ptr_long
 
 
 if __name__ == "__main__":
@@ -122,7 +139,7 @@ if __name__ == "__main__":
     features, ptr_long = data_prep_melt(args.feature_path, args.ptr_path)
 
     # Run model
-    coefs_list, ptr_pred = mixed_model(features, ptr_long)
+    coefs_list, ptr_pred = lasso_model(features, ptr_long)
 
     # Save outputs with descriptive filenames
     np.save(f"../data/coefs_lasso_{feature_filename}{test_suffix}.npy", coefs_list)

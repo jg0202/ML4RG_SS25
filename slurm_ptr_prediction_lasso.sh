@@ -7,7 +7,7 @@
 #SBATCH --output=/dev/null     # Disable SLURM default output file
 #SBATCH --error=/dev/null      # Disable SLURM default error file
 
-EMBED_FILE="/s/project/ml4rg_students/2025/project01/group04/data/esm2/esm2_t33_650M_UR50D_embeddings_1024.tsv"
+EMBED_FILE="/s/project/ml4rg_students/2025/project01/group04/data/esm2/esm2_t33_650M_UR50D_embeddings_1280.tsv"
 TABLE_FILE="/s/project/ml4rg_students/2025/project01/group04/data/paper/Table_EV3.tsv"
 
 EMBED_BASENAME=$(basename "$EMBED_FILE" .tsv)
