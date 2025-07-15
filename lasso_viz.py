@@ -7,12 +7,13 @@ import matplotlib.pyplot as plt
 #tables
 
 # Replace with your actual file paths
-embedding_df = pd.read_csv("data/esm2/esm2_t33_650M_UR50D_embeddings_1280.tsv", sep="\t")  
+#embedding_df = pd.read_csv("data/esm2/esm2_t33_650M_UR50D_embeddings_1280.tsv", sep="\t")
+embedding_df = pd.read_csv("data/rinalmo/rinalmo_embeddings_r5-1280_r3-1280_1024bases.tsv", sep="\t")    
 original_df = pd.read_csv("data/paper/Table_EV6.tsv", sep="\t")
 merged_df = pd.merge(embedding_df, original_df, on="EnsemblGeneID", how="inner")
 
 # Assuming embedding columns are named like 'logit_0', 'logit_1', ...
-embedding_cols = [col for col in merged_df.columns if col.startswith("logit_")]
+embedding_cols = [col for col in merged_df.columns if col.startswith("r3") or col.startswith("r5")]
 
 # For original features: exclude known metadata columns
 exclude_cols = ['GeneName', 'EnsemblGeneID', 'EnsemblTranscriptID', 'EnsemblProteinID']
@@ -29,8 +30,8 @@ X_orig = merged_df[original_feature_cols].values
 # X_orig: original biological features from paper (n_samples x n_orig_features)
 
 # Optional: names for features
-emb_feature_names = [f"Emb_{i}" for i in range(X_emb_sel.shape[1])]
-#orig_feature_names = [f"Orig_{j}" for j in range(X_orig.shape[1])]
+emb_feature_names = X_emb_sel[1]
+orig_feature_names = X_orig[1]
 
 # --- Step 1: Compute correlation matrix ---
 # Compute pairwise correlation between each emb and orig feature
