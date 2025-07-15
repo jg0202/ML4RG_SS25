@@ -1,4 +1,4 @@
-import umap.umap_ as umap
+#import umap.umap_ as umap
 import numpy as np
 import pandas as pd
 import seaborn as sns
@@ -30,7 +30,7 @@ X_orig = merged_df[original_feature_cols].values
 
 # Optional: names for features
 emb_feature_names = [f"Emb_{i}" for i in range(X_emb_sel.shape[1])]
-orig_feature_names = [f"Orig_{j}" for j in range(X_orig.shape[1])]
+#orig_feature_names = [f"Orig_{j}" for j in range(X_orig.shape[1])]
 
 # --- Step 1: Compute correlation matrix ---
 # Compute pairwise correlation between each emb and orig feature
@@ -52,6 +52,7 @@ plt.title("Correlation: LASSO-selected Embedding Features vs Original Biological
 plt.xlabel("Original Features")
 plt.ylabel("LASSO-selected Embedding Features")
 plt.tight_layout()
+plt.savefig("lasso_correlation.png")
 plt.show()
 
 # --- Step 3: Top-3 correlated original features for each embedding feature ---
