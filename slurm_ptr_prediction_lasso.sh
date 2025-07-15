@@ -16,7 +16,7 @@ TABLE_BASENAME=$(basename "$TABLE_FILE" .tsv)
 LOG_DIR="../sh_logs"
 mkdir -p "$LOG_DIR"
 
-LOG_FILE="${LOG_DIR}/PTR_${EMBED_BASENAME}__${TABLE_BASENAME}_${SLURM_JOB_ID}.log"
+LOG_FILE="${LOG_DIR}/PTR_lasso_${EMBED_BASENAME}__${TABLE_BASENAME}_${SLURM_JOB_ID}.log"
 
 # Redirect both stdout and stderr to the same log file
 exec > "$LOG_FILE" 2>&1
