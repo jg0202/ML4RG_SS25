@@ -142,5 +142,5 @@ if __name__ == "__main__":
     coefs_list, ptr_pred = lasso_model(features, ptr_long)
 
     # Save outputs with descriptive filenames
-    np.save(f"../data/coefs_lasso_{feature_filename}{test_suffix}.npy", coefs_list)
-    ptr_pred.to_csv(f"../data/ptr_pred_lasso_{feature_filename}{test_suffix}.tsv", sep="\t", index=False)
+    np.save(f"../data/coefs_{feature_filename}_lasso{test_suffix}.npy", coefs_list)
+    ptr_pred.to_csv(f"../data/ptr_pred_{feature_filename}_lasso{test_suffix}.tsv", sep="\t", index=False)
