@@ -3,11 +3,18 @@ from sklearn.decomposition import PCA
 from sklearn.preprocessing import StandardScaler
 
 # 1. Load your TSV
-df = pd.read_csv("project01/group04/data/rinalmo/rinalmo_embeddings_2560.tsv", sep="\t")
+df = pd.read_csv("project01/group04/data/rinalmo/rinalmo_r5-1280_r3-1280.tsv", sep="\t")
 
 # 2. Identify columns
 r5_cols = [c for c in df.columns if c.startswith("r5_")]
 r3_cols = [c for c in df.columns if c.startswith("r3_")]
+id = ["EnsemblGeneID"]
+
+# select only the ID column first, then all r3_ columns
+out = df[id + r3_cols]
+# write to a new TSV (tab-separated) file, without the pandas index
+out.to_csv("project01/group04/data/rinalmo/rinalmo_r3-1280.tsv", sep="\t", index=False)
+
 
 # 3. (Optional) scale
 scaler5 = StandardScaler()
@@ -39,7 +46,7 @@ df_reduced = pd.concat([ df.drop(columns=r5_cols + r3_cols),
                        axis=1)
 
 
-output_file = f"project01/group04/data/rinalmo/embeddings_r5-{n_components_5}_r3-{n_components_3}.tsv"
+output_file = f"project01/group04/data/rinalmo/rinalmo_r5-{n_components_5}_r3-{n_components_3}.tsv"
 
 # write out
 df_reduced.to_csv(output_file, sep="\t", index=False)
