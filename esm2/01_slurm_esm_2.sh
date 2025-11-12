@@ -19,5 +19,5 @@ LOG_FILE="${LOG_DIR}/ESM2_${MODEL_BASENAME}_${SLURM_JOB_ID}.log"
 
 exec > "$LOG_FILE" 2>&1
 
-python esm2/ESM-2.py "$MODEL_FOLDER" --batch_size 4 
+python esm2/01_esm_2.py "$MODEL_FOLDER" --batch_size 4 
 

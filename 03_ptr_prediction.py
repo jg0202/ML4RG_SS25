@@ -8,10 +8,6 @@ from sklearn.metrics import r2_score
 import statsmodels.formula.api as smf
 from tqdm import tqdm
 import argparse
-from sklearn.linear_model import LassoCV
-from sklearn.preprocessing import OneHotEncoder
-from sklearn.preprocessing import StandardScaler
-
 
 
 def data_prep_melt(feature_path, ptr_path):
@@ -60,61 +56,43 @@ def data_prep_melt(feature_path, ptr_path):
     return features, ptr_long
 
 
+def mixed_model(features, ptr_long):
 
-
-def lasso_model(features, ptr_long):
-    # Merge data
     merged = ptr_long.merge(features, on="EnsemblGeneID")
+    merged["tissue"] = merged["tissue"].astype("category")
+    merged.columns = merged.columns.str.replace(".", "_", regex=False)
 
-    # Drop features that are all zero
     zero_cols = features.columns[(features == 0).all()]
     print(f"Dropping features with all zero values: {list(zero_cols)}")
     features = features.drop(columns=zero_cols)
+    features = features.drop("EnsemblGeneID", axis=1)
 
-    # Store predictions
+    features = features.columns.str.replace(".", "_", regex=False)
+    print(features)
+    fixed_effects = "C(tissue) + " + " + ".join(features)
+
+    formula = f"PTR ~ {fixed_effects}"
+    print(formula)
+    kf = KFold(n_splits=10, shuffle=True)
+
     predicted_ptr = np.zeros(len(merged))
     coefs_list = []
 
-    # Prepare feature matrix and target
-    merged_columns = merged.columns.str.replace(".", "_", regex=False)
-    merged.columns = merged_columns
+    for train_idx, test_idx in tqdm(
+        kf.split(merged), total=kf.get_n_splits(), desc="Cross-validation folds"
+    ):
 
-    if "GeneName" in merged.columns:
-        merged = merged.drop(columns=["GeneName"])
-        
-    # Cross-validation
-    kf = KFold(n_splits=10, shuffle=True, random_state=42)
+        merged_train = merged.iloc[train_idx]
+        model = smf.mixedlm(
+            formula, data=merged_train, groups=merged_train["EnsemblGeneID"]
+        )
 
-    for train_idx, test_idx in tqdm(kf.split(merged), total=10, desc="Cross-validation folds"):
-        train = merged.iloc[train_idx]
-        test = merged.iloc[test_idx]
+        result = model.fit()
 
-        X_train = train.drop(columns=["PTR", "EnsemblGeneID"], errors="ignore")
-        X_test = test.drop(columns=["PTR", "EnsemblGeneID"], errors="ignore")
+        predicted_ptr[test_idx] = result.predict(merged.iloc[test_idx])
+        coefs_list.append(result.params)
 
-        # One-hot encode tissue if present
-        if "tissue" in X_train.columns:
-            X_train = pd.get_dummies(X_train, columns=["tissue"], drop_first=True)
-            X_test = pd.get_dummies(X_test, columns=["tissue"], drop_first=True)
-
-            # Align test to train columns
-            X_test = X_test.reindex(columns=X_train.columns, fill_value=0)
-
-        y_train = train["PTR"].values
-        y_test = test["PTR"].values
-
-        # Fit LassoCV on training fold
-        lasso = LassoCV(cv=5, random_state=42, max_iter=10000)
-        lasso.fit(X_train, y_train)
-
-        # Predict on test fold
-        predicted_ptr[test_idx] = lasso.predict(X_test)
-
-        # Save coefficients
-        coefs = pd.Series(lasso.coef_, index=X_train.columns)
-        coefs_list.append(coefs)
-
-    # Save predictions
+    
     ptr_long["predicted_PTR"] = predicted_ptr
 
     return coefs_list, ptr_long
@@ -135,12 +113,9 @@ if __name__ == "__main__":
         test_suffix = "_test"
     test_suffix = ""
 
-    # Prepare data
     features, ptr_long = data_prep_melt(args.feature_path, args.ptr_path)
 
-    # Run model
-    coefs_list, ptr_pred = lasso_model(features, ptr_long)
+    coefs_list, ptr_pred = mixed_model(features, ptr_long)
 
-    # Save outputs with descriptive filenames
-    np.save(f"../data/coefs_{feature_filename}_lasso{test_suffix}.npy", coefs_list)
-    ptr_pred.to_csv(f"../data/ptr_pred_{feature_filename}_lasso{test_suffix}.tsv", sep="\t", index=False)
+    np.save(f"../data/coefs_{feature_filename}{test_suffix}.npy", coefs_list)
+    ptr_pred.to_csv(f"../data/ptr_pred_{feature_filename}{test_suffix}.tsv", sep="\t", index=False)

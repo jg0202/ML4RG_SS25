@@ -1,0 +1,1 @@
+Scripts for predicting gene-specific protein-to-mRNA ratios using linear and Lasso regression models trained on manually extracted gene features and protein-sequence-derived embeddings from ESM-2 and ProtT5.

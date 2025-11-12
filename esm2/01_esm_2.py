@@ -33,7 +33,7 @@ def run_esm2(input, model, device, batch_size, seqs):
     return out_df
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Run ESM-2 model on protein sequences.")
+    parser = argparse.ArgumentParser(description="Run ESM-2 on protein sequences.")
     parser.add_argument('model_path', type=str)
     parser.add_argument('--test', action='store_true')
     parser.add_argument('--batch_size', type=int, default=4)
@@ -41,6 +41,7 @@ if __name__ == "__main__":
 
     seqs = pd.read_csv('data/paper/Table_EV4.tsv', sep='\t')
     seqs = seqs[['EnsemblGeneID','ProteinSequence']]
+
     # 0.14% of seq are longer than 5000
     seqs = seqs[seqs['ProteinSequence'].str.len() < 5000].reset_index(drop=True)
     print(seqs.shape)
